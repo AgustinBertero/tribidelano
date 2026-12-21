@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Los Tribilines 2026',
-  description: 'La gala del año — Tribilines 0,007 per capita.',
+  description: 'La gala del año — Tribilines.',
   robots: { index: false, follow: false },
 };
 

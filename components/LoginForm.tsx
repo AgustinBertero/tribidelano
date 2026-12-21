@@ -59,7 +59,7 @@ export default function LoginForm() {
   }
 
   const edition = status?.edition ?? '2026';
-  const groupName = status?.groupName ?? 'Tribilines 0,007 per capita';
+  const groupName = status?.groupName ?? 'Tribilines';
 
   return (
     <main className="landing">

@@ -1,6 +1,6 @@
 # Los Tribilines 2026
 
-Sitio de votación para la gala anual del grupo **Tribilines 0,007 per capita**.
+Sitio de votación para la gala anual del grupo **Tribilines**.
 18 integrantes · 10 categorías · voto secreto por teléfono · modo entrega para proyectar.
 
 Hecho con Next.js 16, TypeScript, SQLite y CSS propio. Deploy en `https://tribilines.bertium.net`.

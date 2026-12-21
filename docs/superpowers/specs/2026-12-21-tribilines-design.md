@@ -6,7 +6,7 @@ Dominio: `tribilines.bertium.net`
 
 ## Objetivo
 
-Micrositio privado para que los integrantes del grupo de WhatsApp **“Tribilines 0,007 per capita”** voten los premios anuales desde el celular, y para revelar a los ganadores en la juntada del 26/12.
+Micrositio privado para que los integrantes del grupo de WhatsApp **“Tribilines”** voten los premios anuales desde el celular, y para revelar a los ganadores en la juntada del 26/12.
 
 Éxito = los 17 integrantes votan sin fricción, nadie ve los resultados antes de la entrega, y la entrega se puede proyectar en la juntada.
 
@@ -28,12 +28,12 @@ Micrositio privado para que los integrantes del grupo de WhatsApp **“Tribiline
 
 ## Integrantes (extraídos de WhatsApp)
 
-Grupo: `Tribilines 0,007 per capita` (`120363151210384217@g.us`), 17 participantes.
+Grupo: `Tribilines` (`120363151210384217@g.us`), 17 participantes.
 Se cargan en `data/seed.json` (privado, fuera de git) con id, nombre visible, teléfono, avatar local.
 
 Nombres extraídos (se pueden corregir en el admin):
 
-1. @aguchobertero
+1. Balu
 2. Benjita
 3. Chopito
 4. Cornelli
@@ -42,7 +42,7 @@ Nombres extraídos (se pueden corregir en el admin):
 7. Facu Singh
 8. Fran Trouve
 9. Franquito
-10. Llamadinii
+10. Zeta
 11. Matias bertero
 12. Maxi Ruiz Garza
 13. Panchito
@@ -51,7 +51,7 @@ Nombres extraídos (se pueden corregir en el admin):
 16. Seba Caceres
 17. Sgo Ledesma
 
-Fotos: 15 integrantes tienen foto de perfil (descargadas). Llamadinii y Sgo Ledesma no tienen: se muestran iniciales con color. Foto del grupo descargada, se usa solo dentro del sitio logueado. El número de teléfono nunca se devuelve al cliente ni se muestra en la UI.
+Fotos: 16 integrantes tienen foto de perfil (descargadas). Zeta y Sgo Ledesma no tienen: se muestran iniciales con color. Foto del grupo descargada, se usa solo dentro del sitio logueado. El número de teléfono nunca se devuelve al cliente ni se muestra en la UI.
 
 ## Categorías (10)
 

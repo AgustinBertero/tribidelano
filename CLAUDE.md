@@ -1,6 +1,6 @@
 # Tribilines 2026
 
-Votación anual del grupo **Tribilines 0,007 per capita** — publicada en `tribilines.bertium.net`.
+Votación anual del grupo **Tribilines** — publicada en `tribilines.bertium.net`.
 
 ## Stack
 
