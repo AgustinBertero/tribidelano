@@ -1,0 +1,21 @@
+# dependencies
+/node_modules
+
+# next
+/.next
+/out
+next-env.d.ts
+
+# local data (phones, photos, db) — never commit
+/data
+.env
+.env.local
+.env.*.local
+
+# misc
+*.log
+.DS_Store
+
+# next
+next-env.d.ts
+tsconfig.tsbuildinfo

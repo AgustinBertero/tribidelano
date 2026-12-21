@@ -1,0 +1,13 @@
+node_modules
+.next
+data
+docs
+tests
+.env
+.env.*
+*.log
+README.md
+CLAUDE.md
+AGENTS.md
+Dockerfile
+docker-compose.yml
