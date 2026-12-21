@@ -41,7 +41,7 @@ Nombres extraídos (se pueden corregir en el admin):
 6. Esponjita
 7. Facu Singh
 8. Fran Trouve
-9. Franquito
+9. Feto
 10. Zeta
 11. Matias bertero
 12. Maxi Ruiz Garza

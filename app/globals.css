@@ -1710,3 +1710,65 @@ input {
     scroll-behavior: auto !important;
   }
 }
+
+/* ============ Acceso de entrega ============ */
+.entrega-login {
+  width: 100%;
+  max-width: 430px;
+}
+
+.entrega-login h1 {
+  margin: 6px 0 10px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.entrega-login__back {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--ink);
+}
+
+.show__intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.show__warn {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--gold-light);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.envelope--opening {
+  animation: drumroll 0.14s linear infinite alternate;
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 5px rgba(214, 162, 74, 0.18), 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes drumroll {
+  from {
+    transform: translateY(0) rotate(-0.5deg);
+  }
+  to {
+    transform: translateY(-2px) rotate(0.5deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .show__intro-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .show__intro-actions .btn {
+    width: 100%;
+  }
+}
