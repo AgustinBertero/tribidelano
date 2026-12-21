@@ -2,6 +2,8 @@
 
 Votación anual del grupo **Tribilines** — publicada en `tribilines.bertium.net`.
 
+Login: número de teléfono + **código OTP de 6 dígitos por WhatsApp** (Evolution API, instancia `tribilines`).
+
 ## Stack
 
 - Next.js 16 (App Router) + TypeScript
@@ -43,13 +45,14 @@ Para el deploy se copian solo `seed.json`, `avatars/` y `group.jpg`. Nunca se su
 
 - Código en `/opt/tribilines`
 - Datos en `/opt/tribilines/data` (montado en `/data` del contenedor)
-- `.env` del servidor con `SESSION_SECRET`, `ADMIN_PASSWORD`, `COOKIE_SECURE=true`, `TRIBILINES_DATA_DIR=/data`
+- `.env` del servidor con `SESSION_SECRET`, `ADMIN_PASSWORD`, `COOKIE_SECURE=true`, `TRIBILINES_DATA_DIR=/data`, `EVOLUTION_URL=http://evolution-api:8080`, `EVOLUTION_API_KEY`, `EVOLUTION_INSTANCE=tribilines`
+- La app se conecta a la red externa `bertium-ai-bots_bertium_net` para hablar con Evolution.
 - `docker compose up -d --build`; la app escucha en `127.0.0.1:8130`
 - Túnel Cloudflare propio: `cloudflared-tribilines.service` (`/etc/cloudflared/tribilines.yml`) → `tribilines.bertium.net`
 
 ## Rutas
 
-- `/` landing + login por teléfono
+- `/` landing + login por teléfono + OTP por WhatsApp
 - `/votar` boleta (10 categorías)
 - `/admin` panel protegido con `ADMIN_PASSWORD`
 - `/entrega` modo presentación para la juntada
@@ -57,7 +60,7 @@ Para el deploy se copian solo `seed.json`, `avatars/` y `group.jpg`. Nunca se su
 
 ## Reglas de negocio
 
-- Login por número contra lista de 18; sin OTP. Un voto por teléfono.
+- Login por número contra lista de 18 + OTP de 6 dígitos por WhatsApp (vence a los 5 min, máx. 5 intentos, reenvío cada 20 s). Un voto por teléfono.
 - Voto secreto: el admin ve quién votó, pero no a quién.
 - 1 voto por categoría, sin autovoto; editable mientras `voting_status = open`.
 - Solo se revelan resultados cuando el admin cierra la votación y aprieta “Revelar”.

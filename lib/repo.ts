@@ -125,3 +125,54 @@ export function listAllVotes(): Array<{ categoryId: string; votedFor: string }> 
   }>;
   return rows.map((r) => ({ categoryId: r.category_id, votedFor: r.voted_for }));
 }
+
+export type OtpRow = {
+  id: number;
+  codeHash: string;
+  expiresAt: number;
+  attempts: number;
+  createdAt: number;
+};
+
+export function getLatestOtp(memberId: string): OtpRow | null {
+  const row = getDb()
+    .prepare(
+      'SELECT id, code_hash, expires_at, attempts, created_at FROM otp_codes WHERE member_id = ? ORDER BY id DESC LIMIT 1',
+    )
+    .get(memberId) as
+    | { id: number; code_hash: string; expires_at: number; attempts: number; created_at: number }
+    | undefined;
+  if (!row) return null;
+  return {
+    id: row.id,
+    codeHash: row.code_hash,
+    expiresAt: row.expires_at,
+    attempts: row.attempts,
+    createdAt: row.created_at,
+  };
+}
+
+export function countOtpsSince(memberId: string, since: number): number {
+  const row = getDb()
+    .prepare('SELECT COUNT(*) AS n FROM otp_codes WHERE member_id = ? AND created_at >= ?')
+    .get(memberId, since) as { n: number };
+  return Number(row.n);
+}
+
+export function createOtp(memberId: string, codeHash: string, now: number, expiresAt: number): void {
+  getDb()
+    .prepare('INSERT INTO otp_codes (member_id, code_hash, expires_at, attempts, created_at) VALUES (?, ?, ?, 0, ?)')
+    .run(memberId, codeHash, expiresAt, now);
+}
+
+export function incrementOtpAttempts(id: number): void {
+  getDb().prepare('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?').run(id);
+}
+
+export function deleteOtpsForMember(memberId: string): void {
+  getDb().prepare('DELETE FROM otp_codes WHERE member_id = ?').run(memberId);
+}
+
+export function cleanupExpiredOtps(now: number): void {
+  getDb().prepare('DELETE FROM otp_codes WHERE expires_at < ?').run(now);
+}

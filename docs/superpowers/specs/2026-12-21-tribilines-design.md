@@ -12,7 +12,7 @@ Micrositio privado para que los integrantes del grupo de WhatsApp **“Tribiline
 
 ## Alcance v1
 
-- Login con número de teléfono (validado contra la lista de integrantes). Sin OTP ni PIN.
+- Login con número de teléfono + código OTP de 6 dígitos enviado por WhatsApp (Evolution API).
 - Boleta con 10 categorías. Un voto por categoría; no se puede votar a sí mismo.
 - Voto secreto. El admin no ve boletas individuales; solo participación y totales.
 - Edición de la boleta mientras la votación esté abierta.
@@ -22,7 +22,7 @@ Micrositio privado para que los integrantes del grupo de WhatsApp **“Tribiline
 
 ## Fuera de alcance v1
 
-- Registro público, OTP/SMS, pagos, fotos subidas por usuarios, chat, multi-evento.
+- Registro público, SMS, pagos, fotos subidas por usuarios, chat, multi-evento.
 - Mostrar teléfonos o fotos a usuarios no logueados. El sitio es `noindex`.
 - Edición de categorías desde el admin (quedan en el seed).
 
@@ -71,7 +71,7 @@ Cada categoría tiene una bajada corta y opcional (se muestra en la boleta y en 
 ## Flujo
 
 1. **Landing (`/`)**: marquesina “Los Tribilines 2026”, fecha, estado (votación abierta / cerrada) y formulario de teléfono. Si ya hay sesión, va a `/votar`.
-2. **Login**: normalizar el número argentino (aceptar `385…`, `0385…`, `+54 9 385…`), buscar en integrantes, crear cookie firmada httpOnly. Si no está: “Ese número no está en la lista”.
+2. **Login OTP**: normalizar el número argentino (aceptar `385…`, `0385…`, `+54 9 385…`), buscar en integrantes, enviar un código de 6 dígitos por WhatsApp (Evolution) con vencimiento 5 min y máximo 5 intentos, y pedir el código en pantalla. Al validarlo, crear cookie firmada httpOnly. Si el número no está: “Ese número no está en la lista”.
 3. **Boleta (`/votar`)**: una categoría por paso (1/10) con grilla de los otros 16 integrantes (avatar + nombre; iniciales si no hay foto). Selección y “Siguiente”. Al final, repaso de la boleta y “Enviar voto”. Si ya votó y la votación sigue abierta, puede revisar/editar.
 4. **Confirmación**: comprobante con sello (“Voto emitido”) y aviso de que puede editar hasta el cierre.
 5. **Admin (`/admin`)**: login con contraseña. Muestra estado, participación (x/17, nombres de quienes faltan), botones Abrir / Cerrar / Revelar / Ocultar, edición de nombres, y acceso a Modo entrega. No muestra a quién votó cada uno.
@@ -85,12 +85,13 @@ Cada categoría tiene una bajada corta y opcional (se muestra en la boleta y en 
 - Elección obligatoria en las 10 categorías para enviar.
 - Empate en el primer puesto: se muestran todos los empatados como ganadores; el admin puede definirlo a mano en la juntada.
 - Al cerrar la votación no se aceptan cambios.
-- El login solo con número permite que alguien vote con el número de otro; se acepta para esta edición (grupo de confianza). Si más adelante se quiere, se suma PIN.
+- El login exige un OTP que llega al WhatsApp del propio integrante; no se puede votar con solo saber el número. Reenvío cada 20 s y máx. 5 códigos cada 10 min.
 
 ## Arquitectura
 
 - **Next.js (App Router) + TypeScript + CSS propio** (sin framework de UI) + **SQLite** (`better-sqlite3`). Un solo contenedor Docker en `server1`.
 - Datos persistentes en `/data` (volumen): `tribilines.db`, `avatars/`, `group.jpg`, `seed.json`. `seed.json` y las fotos son privados (no van a git).
+- Envío de OTP: `EVOLUTION_URL=http://evolution-api:8080` (red externa `bertium-ai-bots_bertium_net`), `EVOLUTION_API_KEY`, `EVOLUTION_INSTANCE=tribilines`.
 - Puerto interno 3000; bind `127.0.0.1:8130`; ruta Cloudflare Tunnel `tribilines.bertium.net → http://127.0.0.1:8130`.
 - Cookies firmadas HMAC (secreto `SESSION_SECRET`), httpOnly, secure, sameSite=lax. Cookie de miembro y cookie de admin separadas.
 - `ADMIN_PASSWORD` en `.env` del server.
@@ -101,11 +102,13 @@ Cada categoría tiene una bajada corta y opcional (se muestra en la boleta y en 
 - `members(id, name, phone_digits, phone10, avatar, is_admin)`
 - `categories(id, position, name, hint)`
 - `votes(member_id, category_id, voted_for_member_id, updated_at)` — PK `(member_id, category_id)`
+- `otp_codes(id, member_id, code_hash, expires_at, attempts, created_at)`
 - `settings(key, value)`: `voting_status` (`open`/`closed`), `results_revealed` (`0`/`1`), `edition` (`2026`)
 
 ### API
 
-- `POST /api/login` `{ phone }` → sesión miembro.
+- `POST /api/auth/request-code` `{ phone }` → envía OTP por WhatsApp.
+- `POST /api/auth/verify` `{ phone, code }` → valida OTP y crea sesión miembro.
 - `GET /api/ballot` → categorías + integrantes (sin teléfonos) + boleta propia.
 - `PUT /api/ballot` → boleta completa; valida abierta, no autovoto, 10 categorías.
 - `GET /api/avatar/[id]` → imagen; requiere sesión de miembro o admin.
