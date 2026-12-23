@@ -68,7 +68,13 @@ export default function EntregaClient() {
     try {
       const res = await fetch('/api/results', { cache: 'no-store' });
       if (res.ok) {
-        setData((await res.json()) as ResultsData);
+        const json = (await res.json()) as ResultsData;
+        // En la entrega, el Tribi de Oro se revela último (máximo suspenso).
+        json.categories = [
+          ...json.categories.filter((c) => c.id !== 'tribi'),
+          ...json.categories.filter((c) => c.id === 'tribi'),
+        ];
+        setData(json);
         setNeedsAuth(false);
         setError('');
         return;
