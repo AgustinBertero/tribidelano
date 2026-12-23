@@ -13,7 +13,7 @@ Micrositio privado para que los integrantes del grupo de WhatsApp **“Tribiline
 ## Alcance v1
 
 - Login con número de teléfono + código OTP de 6 dígitos enviado por WhatsApp (Evolution API).
-- Boleta con 10 categorías. Un voto por categoría; no se puede votar a sí mismo.
+- Boleta con 13 categorías. Un voto por categoría; no se puede votar a sí mismo.
 - Voto secreto. El admin no ve boletas individuales; solo participación y totales.
 - Edición de la boleta mientras la votación esté abierta.
 - Admin: abrir/cerrar votación, ver quién votó, revelar resultados, editar nombres para corregir apodos.
@@ -53,18 +53,21 @@ Nombres extraídos (se pueden corregir en el admin):
 
 Fotos: 16 integrantes tienen foto de perfil (descargadas). Zeta y Sgo Ledesma no tienen: se muestran iniciales con color. Foto del grupo descargada, se usa solo dentro del sitio logueado. El número de teléfono nunca se devuelve al cliente ni se muestra en la UI.
 
-## Categorías (10)
+## Categorías (13)
 
-1. **Tribi del año** — el premio mayor.
+1. **Tribi de Oro** — el premio mayor, con título de oro.
 2. **Nefasto del año** — el desastre del año, con cariño.
 3. **Crack del año** — el que la rompió.
 4. **El fantasma** — el que aparece cada tanto y desaparece.
 5. **El que nunca falta** — siempre está.
 6. **La frase del año** — la frase que más se repitió.
-7. **El momento del año** — el episodio que todos recuerdan.
+7. **Sorpresa del año** — lo que nadie se esperaba.
 8. **La peor idea del año** — la idea que salió mal.
 9. **El que paga la ronda** — el generoso del grupo.
 10. **El más suertudo** — al que todo le sale bien.
+11. **Dormilón del año** — el que siempre está durmiendo.
+12. **Mandao del año** — al que mandan a hacer todo.
+13. **Vago del año** — el maestro de la vagancia.
 
 Cada categoría tiene una bajada corta y opcional (se muestra en la boleta y en la entrega).
 

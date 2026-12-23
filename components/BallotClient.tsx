@@ -294,7 +294,7 @@ export default function BallotClient() {
         {view === 'review' && (
           <section className="paper-card review" aria-labelledby="review-title">
             <h1 id="review-title">Tu boleta</h1>
-            <p className="paper-lede">Revisá tus diez elecciones antes de enviar. Después podés cambiarlas hasta que cierre la votación.</p>
+            <p className="paper-lede">Revisá tus elecciones antes de enviar. Después podés cambiarlas hasta que cierre la votación.</p>
             <ol className="review__list">
               {data.categories.map((c, i) => {
                 const chosen = picks[c.id] ? memberById.get(picks[c.id]) : undefined;

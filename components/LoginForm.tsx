@@ -121,7 +121,7 @@ export default function LoginForm() {
             </h1>
             <p className="landing__tagline">La gala del año.</p>
             <p className="landing__lede">
-              Diez premios. Dieciocho candidatos. Un solo ganador por categoría. Votá ahora y guardate el
+              Trece premios. Dieciocho candidatos. Un solo ganador por categoría. Votá ahora y guardate el
               sábado 26 para la entrega.
             </p>
             <div className="landing__date" aria-label="Sábado 26 de diciembre de 2026">
