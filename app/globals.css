@@ -1920,3 +1920,111 @@ input {
   position: relative;
   z-index: 1;
 }
+
+/* Botón de pantalla completa (TV) */
+.show__top {
+  flex-wrap: wrap;
+}
+
+.show-fs-btn {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(214, 162, 74, 0.12);
+  color: var(--gold-light);
+  font-family: var(--body);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.show-fs-btn:hover {
+  background: rgba(214, 162, 74, 0.28);
+  border-color: var(--gold);
+  color: var(--cream);
+}
+
+/* Sobre de oro: cierre especial del Tribi de Oro */
+.envelope--oro {
+  border: 3px solid var(--gold-light);
+  box-shadow: 0 0 0 5px rgba(214, 162, 74, 0.18), 0 30px 60px rgba(0, 0, 0, 0.5);
+  animation: envelope-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes envelope-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 5px rgba(214, 162, 74, 0.18), 0 30px 60px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(214, 162, 74, 0.3), 0 30px 60px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Resumen copiable para WhatsApp */
+.show__summary {
+  width: min(680px, 100%);
+  margin-top: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(6, 20, 15, 0.55);
+  text-align: left;
+}
+
+.show__summary-title {
+  margin: 0 0 12px;
+  color: var(--gold-light);
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.show__summary-text {
+  width: 100%;
+  min-height: 240px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  background: #0a1f18;
+  color: var(--cream);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.show__summary-text:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(214, 162, 74, 0.25);
+}
+
+.show__summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.show__summary-note {
+  margin: 12px 0 0;
+  color: rgba(244, 234, 214, 0.55);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 1600px) {
+  .show__title {
+    font-size: 6.4rem;
+  }
+
+  .show__winner {
+    font-size: 5.6rem;
+  }
+}

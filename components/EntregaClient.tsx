@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MemberAvatar from './MemberAvatar';
 
 type RMember = { id: string; name: string; avatar: string | null };
@@ -23,8 +23,8 @@ type ResultsData = {
 
 type Stage = 'intro' | number | 'finale';
 
-function Confetti({ seed }: { seed: number }) {
-  const pieces = Array.from({ length: 28 }, (_, i) => {
+function Confetti({ seed, big = false }: { seed: number; big?: boolean }) {
+  const pieces = Array.from({ length: big ? 90 : 28 }, (_, i) => {
     const left = ((i * 37 + seed * 13) % 1000) / 10;
     const delay = ((i * 17 + seed * 7) % 800) / 1000;
     const dur = 1.6 + ((i * 29) % 14) / 10;
@@ -39,6 +39,8 @@ function Confetti({ seed }: { seed: number }) {
           style={
             {
               left: `${p.left}%`,
+              width: big ? 14 : 10,
+              height: big ? 24 : 18,
               animationDelay: `${p.delay}s`,
               animationDuration: `${p.dur}s`,
               background: p.color,
@@ -63,6 +65,9 @@ export default function EntregaClient() {
   const [opening, setOpening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [actionMsg, setActionMsg] = useState('');
+  const [isFs, setIsFs] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const summaryRef = useRef<HTMLTextAreaElement>(null);
 
   const loadResults = useCallback(async () => {
     try {
@@ -96,14 +101,33 @@ export default function EntregaClient() {
   useEffect(() => {
     if (!opening) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const cat = typeof stage === 'number' ? data?.categories[stage] : null;
+    const ms = reduce ? 250 : cat?.id === 'tribi' ? 3200 : 1400;
     const timer = window.setTimeout(() => {
       setOpened(true);
       setOpening(false);
-    }, reduce ? 250 : 1400);
+    }, ms);
     return () => window.clearTimeout(timer);
-  }, [opening]);
+  }, [opening, stage, data]);
+
+  useEffect(() => {
+    const onChange = () => setIsFs(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
 
   const total = data?.categories.length ?? 0;
+
+  const summaryText = useMemo(() => {
+    if (!data) return '';
+    const lines = data.categories.map((c) => {
+      const names = c.winners.length ? c.winners.map((w) => w.name).join(' · ') : 'Sin votos';
+      const tie = c.winners.length > 1 ? ' (empate)' : '';
+      return `• ${c.name}: ${names}${tie}`;
+    });
+    return `🏆 LOS TRIBILINES ${data.edition}\n\n${lines.join('\n')}\n\nVotación del grupo. El año que viene repetimos.`;
+  }, [data]);
+
 
   const advance = useCallback(() => {
     if (!data) return;
@@ -291,6 +315,38 @@ export default function EntregaClient() {
         .filter((r) => !winnerIds.has(r.member.id))
         .slice(0, Math.max(0, 3 - current.winners.length))
     : [];
+  const isTribiOro = current?.id === 'tribi';
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      setActionMsg('Este navegador no permitió la pantalla completa. La entrega se ve igual de bien así.');
+    }
+  }
+
+  async function copySummary() {
+    const el = summaryRef.current;
+    try {
+      await navigator.clipboard.writeText(summaryText);
+    } catch {
+      if (el) {
+        el.focus();
+        el.select();
+        try {
+          document.execCommand('copy');
+        } catch {
+          /* el texto queda seleccionado para copiar a mano */
+        }
+      }
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2500);
+  }
 
   return (
     <main className="show" aria-live="polite">
@@ -302,6 +358,9 @@ export default function EntregaClient() {
           </span>
         )}
         {stage === 'finale' && <span>Acta de ganadores</span>}
+        <button type="button" className="show-fs-btn" onClick={toggleFullscreen}>
+          {isFs ? 'Salir de pantalla completa' : 'Pantalla completa'}
+        </button>
       </header>
 
       {stage === 'intro' && (
@@ -351,7 +410,7 @@ export default function EntregaClient() {
               {current.hint && <p className="show__sub">{current.hint}</p>}
               <button
                 type="button"
-                className={`envelope${opening ? ' envelope--opening' : ''}`}
+                className={`envelope${opening ? ' envelope--opening' : ''}${isTribiOro ? ' envelope--oro' : ''}`}
                 onClick={advance}
                 aria-busy={opening}
                 aria-label={opening ? 'Abriendo sobre' : `Abrir sobre: ${current.name}`}
@@ -367,7 +426,7 @@ export default function EntregaClient() {
                 disabled={opening}
                 aria-busy={opening}
               >
-                {opening ? 'Redoble…' : 'Abrir sobre'}
+                {opening ? 'Redoble…' : isTribiOro ? 'Abrir el sobre de oro' : 'Abrir sobre'}
               </button>
               <p className="show__hint">
                 {opening ? 'Abriendo el sobre…' : 'Clic, Enter o barra espaciadora para abrir'}
@@ -375,7 +434,7 @@ export default function EntregaClient() {
             </>
           ) : (
             <div className="reveal">
-              <Confetti seed={Number(stage) + 1} />
+              <Confetti seed={Number(stage) + 1} big={isTribiOro} />
               <p className="show__eyebrow">
                 {current.name} · {current.totalVotes} {current.totalVotes === 1 ? 'voto' : 'votos'}
               </p>
@@ -434,6 +493,35 @@ export default function EntregaClient() {
               </li>
             ))}
           </ol>
+
+          <div className="show__summary">
+            <h3 className="show__summary-title">Resumen para WhatsApp</h3>
+            <textarea
+              ref={summaryRef}
+              className="show__summary-text"
+              readOnly
+              value={summaryText}
+              rows={15}
+              aria-label="Texto del acta para copiar y pegar en WhatsApp"
+            />
+            <div className="show__summary-actions">
+              <button type="button" className="btn btn--gold" onClick={copySummary}>
+                {copied ? '¡Copiado!' : 'Copiar resumen'}
+              </button>
+              <a
+                className="btn btn--line"
+                href={`https://wa.me/?text=${encodeURIComponent(summaryText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir WhatsApp
+              </a>
+            </div>
+            <p className="show__summary-note">
+              En la tele no hace falta copiar nada: el texto queda listo para copiar desde el celular.
+            </p>
+          </div>
+
           {actionMsg && (
             <p className="show__warn" role="alert">
               {actionMsg}
