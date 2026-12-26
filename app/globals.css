@@ -1151,7 +1151,7 @@ input {
 
 .show__splash-year {
   margin: 0;
-  color: var(--gold);
+  color: var(--gold-light);
   font-family: var(--display);
   font-size: clamp(2rem, 5vw, 4rem);
 }
@@ -1854,4 +1854,69 @@ input {
 
 .entrega-login .link-btn:hover {
   color: var(--ink);
+}
+
+/* Podio (2º y 3º) en la revelación de cada terna */
+.podium {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.podium__title {
+  margin: 0;
+  color: rgba(244, 234, 214, 0.6);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.podium__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(18px, 4vw, 44px);
+}
+
+.podium__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  max-width: 180px;
+  animation: winner-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.podium__rank {
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.podium__name {
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.podium__votes {
+  color: rgba(244, 234, 214, 0.65);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.reveal > *:not(.confetti) {
+  position: relative;
+  z-index: 1;
 }

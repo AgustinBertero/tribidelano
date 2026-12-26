@@ -285,6 +285,12 @@ export default function EntregaClient() {
   }
 
   const current = typeof stage === 'number' ? data.categories[stage] : null;
+  const winnerIds = new Set(current?.winners.map((w) => w.id) ?? []);
+  const podiumRest = current
+    ? current.rows
+        .filter((r) => !winnerIds.has(r.member.id))
+        .slice(0, Math.max(0, 3 - current.winners.length))
+    : [];
 
   return (
     <main className="show" aria-live="polite">
@@ -354,6 +360,15 @@ export default function EntregaClient() {
                 <span className="envelope__seal">TB</span>
                 <span className="envelope__label">{opening ? 'Redoble…' : 'Abrir sobre'}</span>
               </button>
+              <button
+                type="button"
+                className="btn btn--gold btn--big"
+                onClick={advance}
+                disabled={opening}
+                aria-busy={opening}
+              >
+                {opening ? 'Redoble…' : 'Abrir sobre'}
+              </button>
               <p className="show__hint">
                 {opening ? 'Abriendo el sobre…' : 'Clic, Enter o barra espaciadora para abrir'}
               </p>
@@ -380,6 +395,23 @@ export default function EntregaClient() {
                       </div>
                     ))}
                   </div>
+                  {podiumRest.length > 0 && (
+                    <div className="podium">
+                      <p className="podium__title">Completan el podio</p>
+                      <div className="podium__row">
+                        {podiumRest.map((r, idx) => (
+                          <div key={r.member.id} className="podium__item">
+                            <span className="podium__rank">{current.winners.length + idx + 1}°</span>
+                            <MemberAvatar member={r.member} size="lg" />
+                            <span className="podium__name">{r.member.name}</span>
+                            <span className="podium__votes">
+                              {r.count} {r.count === 1 ? 'voto' : 'votos'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
               <button type="button" className="btn btn--line btn--big" onClick={advance}>
