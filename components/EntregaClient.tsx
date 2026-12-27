@@ -18,6 +18,7 @@ type ResultsData = {
   edition: string;
   status: 'open' | 'closed';
   revealed: boolean;
+  canAdmin?: boolean;
   categories: RCategory[];
 };
 
@@ -56,10 +57,6 @@ function Confetti({ seed, big = false }: { seed: number; big?: boolean }) {
 export default function EntregaClient() {
   const [data, setData] = useState<ResultsData | null>(null);
   const [error, setError] = useState('');
-  const [needsAuth, setNeedsAuth] = useState(false);
-  const [password, setPassword] = useState('');
-  const [authError, setAuthError] = useState('');
-  const [authBusy, setAuthBusy] = useState(false);
   const [stage, setStage] = useState<Stage>('intro');
   const [opened, setOpened] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -71,7 +68,7 @@ export default function EntregaClient() {
 
   const loadResults = useCallback(async () => {
     try {
-      const res = await fetch('/api/results', { cache: 'no-store' });
+      const res = await fetch('/api/entrega', { cache: 'no-store' });
       if (res.ok) {
         const json = (await res.json()) as ResultsData;
         // En la entrega, el Tribi de Oro se revela último (máximo suspenso).
@@ -80,12 +77,7 @@ export default function EntregaClient() {
           ...json.categories.filter((c) => c.id === 'tribi'),
         ];
         setData(json);
-        setNeedsAuth(false);
         setError('');
-        return;
-      }
-      if (res.status === 401 || res.status === 403) {
-        setNeedsAuth(true);
         return;
       }
       setError('No pudimos cargar los resultados.');
@@ -178,7 +170,7 @@ export default function EntregaClient() {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (needsAuth || !data) return;
+      if (!data) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
@@ -192,32 +184,7 @@ export default function EntregaClient() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [advance, prev, needsAuth, data]);
-
-  async function adminLogin(e: React.FormEvent) {
-    e.preventDefault();
-    if (authBusy) return;
-    setAuthError('');
-    setAuthBusy(true);
-    try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setAuthError(json.error || 'Clave incorrecta.');
-        return;
-      }
-      setPassword('');
-      await loadResults();
-    } catch {
-      setAuthError('Revisá tu conexión.');
-    } finally {
-      setAuthBusy(false);
-    }
-  }
+  }, [advance, prev, data]);
 
   async function adminAction(kind: 'close' | 'reveal') {
     if (busy) return;
@@ -244,46 +211,6 @@ export default function EntregaClient() {
     } finally {
       setBusy(false);
     }
-  }
-
-  if (needsAuth) {
-    return (
-      <main className="show show--center">
-        <form className="paper-card entrega-login" onSubmit={adminLogin}>
-          <p className="stamp-mini">Solo organización</p>
-          <h1>Acceso de entrega</h1>
-          <p className="paper-lede">
-            Ingresá la clave de administración para ver los resultados con suspenso.
-          </p>
-          <label htmlFor="entrega-pass" className="sr-only">
-            Clave de administración
-          </label>
-          <input
-            id="entrega-pass"
-            className="login-card__input"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Clave de administración"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (authError) setAuthError('');
-            }}
-          />
-          {authError && (
-            <p className="form-error" role="alert">
-              {authError}
-            </p>
-          )}
-          <button className="btn btn--gold btn--full" type="submit" disabled={authBusy || !password}>
-            {authBusy ? 'Entrando…' : 'Entrar a la entrega'}
-          </button>
-          <a href="/admin" className="link-btn entrega-login__back">
-            Ir al panel de administración
-          </a>
-        </form>
-      </main>
-    );
   }
 
   if (error) {
@@ -316,6 +243,7 @@ export default function EntregaClient() {
         .slice(0, Math.max(0, 3 - current.winners.length))
     : [];
   const isTribiOro = current?.id === 'tribi';
+  const canAdmin = !!data.canAdmin;
 
   async function toggleFullscreen() {
     try {
@@ -371,8 +299,8 @@ export default function EntregaClient() {
 
           {data.status === 'open' && (
             <p className="show__warn">
-              La votación sigue abierta: si empezás ahora, los resultados pueden cambiar. Podés cerrarla acá
-              antes de arrancar.
+              La votación sigue abierta: si empezás ahora, los resultados pueden cambiar.
+              {canAdmin ? ' Podés cerrarla acá antes de arrancar.' : ''}
             </p>
           )}
           {actionMsg && (
@@ -382,7 +310,7 @@ export default function EntregaClient() {
           )}
 
           <div className="show__intro-actions">
-            {data.status === 'open' && (
+            {data.status === 'open' && canAdmin && (
               <button type="button" className="btn btn--line btn--big" onClick={() => adminAction('close')} disabled={busy}>
                 Cerrar votación
               </button>
@@ -532,12 +460,16 @@ export default function EntregaClient() {
               <a className="btn btn--gold" href="/resultados" target="_blank" rel="noopener noreferrer">
                 Abrir acta pública
               </a>
-            ) : data.status === 'closed' ? (
+            ) : data.status === 'closed' && canAdmin ? (
               <button type="button" className="btn btn--gold" onClick={() => adminAction('reveal')} disabled={busy}>
                 Publicar acta pública
               </button>
             ) : (
-              <span className="show__hint">Cerrá la votación para publicar el acta.</span>
+              <span className="show__hint">
+                {data.status === 'closed'
+                  ? 'El acta se publica desde /admin.'
+                  : 'Cerrá la votación para publicar el acta.'}
+              </span>
             )}
             <button
               type="button"

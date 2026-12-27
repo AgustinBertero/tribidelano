@@ -55,7 +55,7 @@ Para el deploy se copian solo `seed.json`, `avatars/` y `group.jpg`. Nunca se su
 - `/` landing + login por teléfono + OTP por WhatsApp
 - `/votar` boleta (10 categorías)
 - `/admin` panel protegido con `ADMIN_PASSWORD`
-- `/entrega` modo presentación para la juntada
+- `/entrega` modo presentación para la juntada (sin contraseña; las acciones de admin solo aparecen con sesión de admin)
 - `/resultados` acta pública solo si se revelaron resultados
 
 ## Reglas de negocio
